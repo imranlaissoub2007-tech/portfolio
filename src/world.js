@@ -2,16 +2,16 @@
 /* stop: x on the belt, camera offset, look offset, side of the screen the box sits on (1 = right) */
 const S=[[0,[-1.6,2.1,7.6],[0,.1,0],1]];
 for(let i=0;i<7;i++)S.push([22+i*9,[i%2?3:-3,3+(i%3)*.5,11.5],[0,1.5,0],-1]);
-S.push([100,[-7,4.4,19.5],[1,3.7,-4],1],[124,[4,3.6,14],[0,2.6,-3],-1],[146,[-2,3.4,10.5],[0,.8,-1],1],[170,[-10,3.1,2.6],[4,.9,-.6],-1],[192,[1,2.6,10.5],[0,1.4,-2],1],[218,[5,3.8,19],[0,4,-6],-1],[250,[-4,4.6,25],[0,4.2,-9],1],[250,[2.6,4.6,6.2],[0,.4,0],-1],[250,[-2.6,3.4,10.5],[0,1.5,-2],1]);
+S.push([100,[-7,4.4,19.5],[1,3.7,-4],1],[124,[4,3.6,14],[0,2.6,-3],-1],[146,[-2,3.4,10.5],[0,.8,-1],1],[170,[-10,3.1,2.6],[4,.9,-.6],-1],[192,[1,2.6,10.5],[0,1.4,-2],1],[218,[5,3.8,19],[0,4,-6],-1],[262,[14,16.5,45],[5,.4,-11],1],[262,[2.6,4.6,6.2],[0,.4,0],-1],[262,[-2.6,3.4,10.5],[0,1.5,-2],1]);
 
-const MZ={0:1.3,13:1.15,14:1.45}; /* phones step back a little here */
+const MZ={0:1.3,13:1.15,14:1.32}; /* phones step back a little here */
 function build(){
 const T=THREE,cv=$('#world');
 const R=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});
 R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;
 const K={bg:0xd9b27c,floor:0xcfa46b,light:0xe2bd88,mid:0xc4935a,dark:0x93683a,ink:0x1c1914,white:0xf8f7f3,lime:0xc9ec1c,navy:0x1d2b3a,glass:0x5b86ad,grey:0xb9b4a8};
 const sc=new T.Scene();sc.background=new T.Color(K.bg);sc.fog=new T.Fog(K.bg,30,82);
-const cam=new T.PerspectiveCamera(36,1,.1,130);
+const cam=new T.PerspectiveCamera(36,1,.1,170);
 sc.add(new T.HemisphereLight(0xffffff,0xcdb08a,2.1));
 const sun=new T.DirectionalLight(0xffffff,2.3);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);
 Object.assign(sun.shadow.camera,{left:-24,right:24,top:22,bottom:-16,near:1,far:70});sun.shadow.bias=-.0006;sun.shadow.normalBias=.03;sc.add(sun,sun.target);
@@ -35,10 +35,10 @@ let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
 const D=new T.Object3D(),inst=(g,c,n,f)=>{const m=new T.InstancedMesh(g,mat(c),n);m.castShadow=m.receiveShadow=true;m.frustumCulled=false;for(let i=0;i<n;i++){D.position.set(0,0,0);D.rotation.set(0,0,0);D.scale.set(1,1,1);f(D,i);D.updateMatrix();m.setMatrixAt(i,D.matrix)}return m};
 const zones=[],zone=x=>{const g=new T.Group();g.position.x=x;sc.add(g);zones.push(g);return g};
 
-const floor=new T.Mesh(new T.PlaneGeometry(420,200).rotateX(-PI/2),mat(K.floor));floor.receiveShadow=true;floor.position.x=125;sc.add(floor);
+const floor=new T.Mesh(new T.PlaneGeometry(420,200).rotateX(-PI/2),mat(K.floor));floor.receiveShadow=true;floor.position.x=130;sc.add(floor);
 
 /* ---- belt ---- */
-const X0=-26,X1=253.5,L=X1-X0,BY=.95;
+const X0=-26,X1=265.5,L=X1-X0,BY=.95;
 for(const z of[-1.12,1.12])box(sc,L,.26,.12,K.mid,(X0+X1)/2,BY-.2,z);
 sc.add(inst(new T.CylinderGeometry(.13,.13,2.12,10).rotateX(PI/2),K.grey,Math.floor(L/.5),(d,i)=>d.position.set(X0+.25+i*.5,BY-.12,0)));
 sc.add(inst(new T.BoxGeometry(.14,BY-.2,.14),K.dark,Math.floor(L/4)*2,(d,i)=>d.position.set(X0+1+(i>>1)*4,(BY-.2)/2,i%2?1.12:-1.12)));
@@ -64,7 +64,7 @@ const stamp=(t,bg,fg,x,w,y,r,z)=>{const f=face(body,tex(1024,220,(c,q,h)=>{c.fil
 stamp('RETURN TO SENDER',INK,PAP,77.5,1.75,.6,.13,.034);
 stamp('FRAGILE',PAP,INK,124,.95,1.5,-.07,.04);
 stamp('LUX 07.2026',PAP,INK,218,.8,.17,-.05,.04);
-stamp('DELIVERED',LIM,INK,249,1.5,1.06,-.1,.046);
+stamp('DELIVERED',LIM,INK,261,1.5,1.06,-.1,.046);
 /* what is inside */
 const ballG=r=>{const g=new T.Group(),b=new T.Mesh(geo('ball'+r,()=>new T.IcosahedronGeometry(r,3)),mat(K.white));b.castShadow=true;g.add(b);const ico=new T.IcosahedronGeometry(r,0).getAttribute('position'),seen={};
  for(let i=0;i<ico.count;i++){const v=new T.Vector3().fromBufferAttribute(ico,i),k=v.toArray().map(n=>Math.round(n*100)).join();if(seen[k])continue;seen[k]=1;const d=new T.Mesh(geo('pent'+r,()=>new T.CircleGeometry(r*.34,5)),mat(K.ink));d.position.copy(v).multiplyScalar(.985);d.lookAt(v.clone().multiplyScalar(3));g.add(d)}return g};
@@ -166,25 +166,50 @@ const w=add(new T.Group(),ez,2.1,0,-5.2);w.rotation.y=.15;for(const s of[1,-1]){
 const st=tex(540,360,c=>{c.fillStyle='#1f3f94';c.fillRect(0,0,540,360);c.fillStyle='#f2c81e';for(let i=0;i<12;i++){const a=i*PI/6,x=270+120*Math.sin(a),y=180-120*Math.cos(a);c.beginPath();for(let k=0;k<10;k++){const r=k%2?7.6:20,b=k*PI/5;c.lineTo(x+r*Math.sin(b),y-r*Math.cos(b))}c.closePath();c.fill()}});
 for(const x of[-10.4,-7.4]){cyl(ez,.07,.1,10.5,K.white,x,0,-8.4,10);const f=face(ez,st,2.7,1.8,x+1.42,9.4,-8.4);f.material.side=2;f.castShadow=true}}
 
-/* ---- i2L, drawn from the photo ---- */
-const iz=zone(250);
-{const b=add(new T.Group(),iz,2,0,-14),BW=40,BH=11.4,z=4.02;
-box(b,BW,BH,8,K.white);box(b,9,2.3,4,K.white,-1,BH,-1);for(let i=0;i<9;i++)box(b,9.06,.06,4.06,K.grey,-1,BH+.15+i*.24,-1,0);
-const p=[];for(const y of[3.7,7.4])p.push(-BW/2,y,z+.01,BW/2,y,z+.01);for(let x=-19;x<20;x+=2)p.push(x,0,z+.01,x,BH,z+.01);seg(b,p).material=new T.LineBasicMaterial({color:K.grey});
-const win=(x,y,h)=>{box(b,1.35,h,.1,K.navy,x,y,z,0);box(b,1.15,h*.46,.06,K.glass,x,y+h*.5,z+.06,0);box(b,1.15,h*.36,.06,0x3f6388,x,y+.12,z+.06,0)};
-for(let i=0;i<10;i++){const x=-18+i*4;win(x,7.9,2.6);if(x>-7&&x<7.5)continue;box(b,1.35,10,.08,K.navy,x,.2,z-.01,0);win(x,.4,2.6);win(x,4.1,2.6)}
-box(b,14.4,7.3,.3,K.lime,0,0,z);box(b,7.6,5.2,.2,K.navy,-.4,0,z+.1);
-for(let i=0;i<4;i++)for(let j=0;j<2;j++)box(b,1.7,1.15,.08,K.glass,-3.25+i*1.9,2.75+j*1.22,z+.2,0);
-for(let i=0;i<2;i++)box(b,1.5,2.4,.1,0x33506d,-1.25+i*1.65,.05,z+.22);for(const x of[-3.4,2.6])box(b,1.4,2.4,.08,0x3f6388,x,.05,z+.2,0);
-box(b,1.1,2.5,.5,K.ink,-5.2,0,z+.5);box(b,.55,.8,.05,K.white,-5.2,1.35,z+.77,0);
-box(b,3.5,2.2,.14,K.ink,5.2,4.4,z+.26);
-face(b,tex(700,440,c=>{c.fillStyle=INK;c.fillRect(0,0,700,440);c.strokeStyle=c.fillStyle='#fff';c.lineWidth=50;c.lineJoin=c.lineCap='round';c.beginPath();c.moveTo(120,150);c.lineTo(120,275);c.stroke();c.beginPath();c.arc(120,82,28,0,7);c.fill();c.beginPath();c.moveTo(215,90);c.lineTo(350,90);c.quadraticCurveTo(385,90,385,125);c.quadraticCurveTo(385,180,340,180);c.lineTo(260,180);c.quadraticCurveTo(215,180,215,225);c.lineTo(215,275);c.lineTo(385,275);c.stroke();c.beginPath();c.moveTo(475,80);c.lineTo(475,235);c.quadraticCurveTo(475,275,515,275);c.lineTo(600,275);c.stroke();c.font='700 52px "Instrument Sans",Arial';c.fillText('ÉCOLE D’INGÉNIEURS',84,380,530)}),3.4,2.14,5.2,5.5,z+.42);
-strip(iz,44,5,0xa9b46a,2,-6.6,.02);strip(iz,5,8,K.grey,1.6,-5.8,.03);
-const bush=(x,z,s)=>{for(let i=0;i<7;i++){const m=mesh(geo('bu',()=>new T.IcosahedronGeometry(.8,0)),i%2?0x6f7f3c:0x87964c,iz,x+(rnd()-.5)*1.8*s,.5*s+rnd()*1.3*s,z+(rnd()-.5)*s);m.scale.setScalar(s*(.7+rnd()*.5));m.rotation.set(rnd()*3,rnd()*3,0)}};
-bush(9,-6.4,1.1);bush(14.5,-6.8,1.3);bush(-9.5,-6.6,.8);
-/* the road, the crossing and the lamp post that got into the picture */
-strip(iz,60,7,0x6a6157,0,6.6,.02);for(let i=0;i<6;i++){strip(iz,.7,6,K.white,-9+i*1.35,6.6,.03);strip(iz,2.6,.16,K.white,2+i*5,6.6,.03)}
-cyl(iz,.09,.14,10.5,K.grey,6.6,0,-3.4,10);box(iz,1.8,.14,.35,K.grey,5.9,10.4,-3.4)}
+/* ---- i2L, drawn from the photos: two white wings in a V, a low glass entrance with a terrace between them ---- */
+const iz=zone(262);
+{const BH=10.8,LW=19,DP=12.4,A=.66,Z0=-9,C2=0x2c4560,GL=0x44678a,ROOF=0x4a4a48,LEAF=[0x5f7a35,0x7c9445,0x4c6630],thin=new T.LineBasicMaterial({color:K.grey});
+const sign=tex(700,440,c=>{c.fillStyle=INK;c.fillRect(0,0,700,440);c.strokeStyle=c.fillStyle='#fff';c.lineWidth=50;c.lineJoin=c.lineCap='round';c.beginPath();c.moveTo(120,150);c.lineTo(120,275);c.stroke();c.beginPath();c.arc(120,82,28,0,7);c.fill();c.beginPath();c.moveTo(215,90);c.lineTo(350,90);c.quadraticCurveTo(385,90,385,125);c.quadraticCurveTo(385,180,340,180);c.lineTo(260,180);c.quadraticCurveTo(215,180,215,225);c.lineTo(215,275);c.lineTo(385,275);c.stroke();c.beginPath();c.moveTo(475,80);c.lineTo(475,235);c.quadraticCurveTo(475,275,515,275);c.lineTo(600,275);c.stroke();c.font='700 52px "Instrument Sans",Arial';c.fillText('ÉCOLE D’INGÉNIEURS',84,380,530)});
+const leaf=(p,x,y,z,s)=>{const m=mesh(geo('bu',()=>new T.IcosahedronGeometry(.8,0)),LEAF[Math.floor(rnd()*3)],p,x,y,z);m.scale.setScalar(s);m.rotation.set(rnd()*3,rnd()*3,0)};
+const wing=s=>{const th=s*A,cx=-s*LW/2,cz=DP/2,g=add(new T.Group(),iz,s*8.5-(cx*Math.cos(th)+cz*Math.sin(th)),0,Z0-(-cx*Math.sin(th)+cz*Math.cos(th)));g.rotation.y=th;
+ box(g,LW,BH,DP,K.white);box(g,LW-.7,.06,DP-.7,ROOF,0,BH,0,0);
+ for(const q of[1,-1]){box(g,LW,.34,.3,K.white,0,BH,q*(DP/2-.15),0);box(g,.3,.34,DP,K.white,q*(LW/2-.15),BH,0,0)}
+ /* plant on the roof */
+ box(g,5.4,1.5,3.4,K.white,-s*1,BH+.06,-1.4);for(let i=0;i<5;i++)box(g,5.46,.05,3.46,K.grey,-s*1,BH+.3+i*.26,-1.4,0);box(g,1.6,.9,1.6,K.grey,s*5,BH+.06,1.4);for(let i=0;i<3;i++)box(g,1.3,.12,2,C2,-s*6.6,BH+.1,-3+i*2.4);
+ /* street side: cladding joints, tall narrow windows, lime portal */
+ const z=DP/2,p=[];for(const y of[3.7,7.3])p.push(-LW/2,y,z+.012,LW/2,y,z+.012);for(let x=-LW/2+1.58;x<LW/2-.2;x+=1.583)p.push(x,0,z+.012,x,BH,z+.012);seg(g,p).material=thin;
+ for(let i=0;i<12;i++){const x=-LW/2+.79+i*1.583,mid=Math.abs(x)<3.4;box(g,.8,mid?2.5:9.9,.08,K.navy,x,mid?7.8:.4,z,0);for(let l=mid?2:0;l<3;l++){box(g,.64,1.25,.05,GL,x,1.5+l*3.5,z+.05,0);box(g,.64,.75,.05,C2,x,.6+l*3.5,z+.05,0)}}
+ box(g,6.9,7.2,.4,K.lime,0,0,z+.1);box(g,3.5,5.5,.12,K.navy,-.75,0,z+.28);for(let i=0;i<3;i++){box(g,1,2.35,.06,GL,-1.85+i*1.1,2.95,z+.36,0);box(g,1,2.6,.06,C2,-1.85+i*1.1,.15,z+.36,0)}
+ box(g,2.3,1.5,.14,K.ink,2.05,4.6,z+.36);face(g,sign,2.2,1.4,2.05,5.35,z+.45);
+ /* terrace side: one big framed window with planted strips */
+ const xf=-s*(LW/2+.01);box(g,.1,6.2,DP-1.5,K.navy,xf,3.9,0);const n=9,dw=(DP-1.7)/n;
+ for(let i=0;i<n;i++){const q=-(DP-1.7)/2+dw*(i+.5);for(const l of[0,1]){box(g,.06,1.75,dw-.16,GL,xf-s*.06,5.1+l*3.05-.05,q,0);box(g,.06,.85,dw-.16,C2,xf-s*.06,4.1+l*3.05,q,0)}if(i%2)for(let k=0;k<15;k++)leaf(g,xf-s*(.12+rnd()*.16),4.2+k*.41,q+dw/2+(rnd()-.5)*.55,.3+rnd()*.3)}
+ box(g,.1,3,3.4,K.navy,xf,.2,DP/2-2,0)};
+wing(-1);wing(1);
+/* the lime link at the back of the V */
+box(iz,3.4,1,1.2,K.lime,0,BH-1.1,-18.2);box(iz,3,5.6,.8,K.navy,0,4,-18.8,0);for(const x of[-.8,.8])box(iz,1.3,5,.1,GL,x,4.3,-18.36,0);
+/* low entrance building */
+const sh=new T.Shape();[[-8.3,8],[8.3,8],[1.2,18.4],[-1.2,18.4]].forEach(([x,y],i)=>i?sh.lineTo(x,y):sh.moveTo(x,y));
+const low=new T.ExtrudeGeometry(sh,{depth:3.9,bevelEnabled:false}).rotateX(-PI/2),lm=mesh(low,K.grey,iz,0,0,0);lm.add(new T.LineSegments(new T.EdgesGeometry(low),line));
+box(iz,16.8,.75,.5,K.white,0,3.2,-7.95);box(iz,16.4,3.1,.1,K.navy,0,.05,-7.94,0);
+for(let i=0;i<11;i++){box(iz,1.3,1.9,.06,GL,-7.4+i*1.48,1.2,-7.86,0);box(iz,1.3,.85,.06,C2,-7.4+i*1.48,.2,-7.86,0)}
+/* terrace rail, a few plants */
+const rail=[];for(let i=0;i<=16;i++)rail.push(-8.2+i*1.025,3.95,-7.9,-8.2+i*1.025,5,-7.9);rail.push(-8.2,5,-7.9,8.2,5,-7.9,-8.2,4.5,-7.9,8.2,4.5,-7.9);seg(iz,rail);
+const gl=new T.Mesh(new T.PlaneGeometry(16.4,1),new T.MeshBasicMaterial({color:0xcfe0ea,transparent:true,opacity:.35,side:2,depthWrite:false}));add(gl,iz,0,4.5,-7.9);
+for(const[x,z]of[[-4.6,-9.4],[4.9,-9.5],[.4,-13]]){box(iz,1,.6,1,K.dark,x,3.9,z);for(let i=0;i<4;i++)leaf(iz,x+(rnd()-.5)*.6,4.9+rnd()*.5,z+(rnd()-.5)*.6,.6)}
+/* main door: lime frame */
+for(const x of[-4.75,-.85])box(iz,.6,4.9,1,K.lime,x,0,-7.5);box(iz,4.5,1.15,1,K.lime,-2.8,4.3,-7.5);box(iz,3.3,1.05,.5,K.ink,-2.8,3.25,-7.4);box(iz,3.3,3.2,.1,K.navy,-2.8,0,-7.75,0);for(const x of[-3.6,-2])box(iz,1.4,2.9,.06,GL,x,.1,-7.66,0);
+/* ground: lawn, paving, road, crossing, green cycle mark */
+strip(iz,56,34,0xa9b46a,0,-13,.02);strip(iz,19,3.4,K.grey,0,-6.1,.03);strip(iz,4.6,4.4,K.grey,-2.8,-2.6,.032);
+for(const s of[-1,1]){const w=add(new T.Group(),iz,s*17.5,0,-13.4);w.rotation.y=s*A;strip(w,19,2.6,K.grey,0,0,.034)}
+strip(iz,64,8,0x6a6157,0,8,.02);strip(iz,64,.25,K.white,0,4.1,.03);for(let i=0;i<7;i++)strip(iz,.75,6.6,K.white,-6+i*1.4,8,.03);strip(iz,2.6,6.6,0x3d9a78,5.6,8,.03);for(let i=0;i<7;i++)if(Math.abs(-26+i*8.4)>8)strip(iz,3.4,.18,K.white,-26+i*8.4,8,.03);
+for(const x of[-11,-8.6,8.6,11,13.4]){cyl(iz,.12,.12,.85,K.dark,x,0,3.1,10);cyl(iz,.13,.13,.18,K.white,x,.8,3.1,10)}
+for(const[x,z]of[[-13.5,-3],[12.6,-2.6]]){cyl(iz,.07,.12,8.6,K.grey,x,0,z,10);box(iz,1.5,.12,.32,K.grey,x+.6,8.5,z)}
+/* shrubs and the big tree on the right */
+for(const[x,z,s]of[[9.6,-4.6,.8],[-10.5,-4.8,.7],[20,-7,1],[-20.5,-7.6,.9]])for(let i=0;i<6;i++)leaf(iz,x+(rnd()-.5)*2*s,.5*s+rnd()*s,z+(rnd()-.5)*s,s*(.7+rnd()*.5));
+cyl(iz,.22,.42,4.6,K.dark,27,0,-13,10);for(let i=0;i<16;i++)leaf(iz,27+(rnd()-.5)*4.4,4+rnd()*6.4,-13+(rnd()-.5)*4,1.3+rnd()*.9);
+/* the houses behind */
+for(let i=0;i<13;i++){const x=-27+i*4.6+rnd(),z=-35-rnd()*9,h=2.2+rnd()*1.6;box(iz,3.4,h,3.4,i%3?K.white:K.light,x,0,z);if(i%2){const r=cyl(iz,.02,2.7,1.5,[0xa0522f,K.dark][i%4>1?1:0],x,h,z,4);r.rotation.y=PI/4}else box(iz,3.6,.2,3.6,ROOF,x,h,z)}}
 
 /* ---- camera and loop: only draws when something moves ---- */
 let w=0,h=0,run=false,last=0,hopT=1,op=0,ry=0,rx=0,vy=0,drag=null,pos=target();
@@ -206,9 +231,9 @@ function frame(now){
  items.forEach(([g,,,y],k)=>{const e=ease(Math.min(1,Math.max(0,op*1.6-.45-k*.05)));g.visible=op>.1;g.position.y=mix(.4,H+y-.9,e);g.rotation.y=e*(1.5+k)});
  v.set(mix(a[1][0],b[1][0],t),mix(a[1][1],b[1][1],t),mix(a[1][2],b[1][2],t)).multiplyScalar(far*(mob?mix(MZ[i]||1,MZ[i+1]||1,t):1));
  lk.set(mix(a[2][0],b[2][0],t),mix(a[2][1],b[2][1],t),mix(a[2][2],b[2][2],t));
- cam.position.set(px+v.x,BY+v.y,v.z);cam.lookAt(px+lk.x,BY+.85+lk.y,lk.z);
+ cam.position.set(px+v.x,BY+v.y,v.z);if(mob)lk.x+=1.5*ease(Math.max(0,1-Math.abs(pos-14)));cam.lookAt(px+lk.x,BY+.85+lk.y,lk.z);
  if(mob)cam.setViewOffset(w,h,0,h*(pos<1?mix(.06,.19,t):.19),w,h);else cam.setViewOffset(w,h,-mix(a[3],b[3],t)*w*.19,0,w,h);
- sc.fog.near=mob?48:30;sc.fog.far=mob?112:82;
+ {const hi=Math.max(0,1-Math.abs(pos-14));sc.fog.near=mix(mob?48:30,78,hi);sc.fog.far=mix(mob?112:82,150,hi)}
  for(const g of zones)g.visible=Math.abs(g.position.x-px)<(g==ft?78:56);
  const wipe=Math.min(1,Math.max(0,(px-204)/14));mop.position.x=-9+wipe*12.2;mop.rotation.z=calm?.25:.25+Math.sin(px*2.2)*.16;trail.scale.x=Math.max(.001,wipe);jib.rotation.y=-.5+(px-100)*.035;load.position.x=8.5+Math.sin((px-100)*.12)*3;beam.rotation.y=(px-124)*.13+.5;
  sun.position.set(px-13,24,17);sun.target.position.set(px,0,-2);
