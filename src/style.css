@@ -19,6 +19,7 @@ a{color:inherit;text-underline-offset:3px}
 .lang button{font:700 14px/1 var(--mono);width:46px;height:40px;border:0;background:none;color:var(--paper);cursor:pointer}
 .lang button[aria-pressed=true]{background:var(--paper);color:var(--ink)}.lang :focus-visible{outline-color:var(--lime)}
 
+section:focus{outline:none;box-shadow:none}
 section{padding:0 clamp(16px,4vw,64px);min-height:150vh;display:flex;align-items:center}
 section.r{justify-content:flex-end}
 .hero{min-height:100vh;min-height:100svh;align-items:flex-end;padding-bottom:100px;padding-top:80px}
