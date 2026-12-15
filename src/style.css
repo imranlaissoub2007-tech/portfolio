@@ -76,6 +76,8 @@ figcaption{font-size:15px;line-height:1.4;margin-top:8px}
 .pick li.no::before{background:none}
 /* shelf price tag */
 .tag{width:min(100%,390px);background:var(--paper);padding:24px 26px 26px;border-top:34px solid var(--ink);transform:rotate(1deg)}
+/* access pass, punched for a lanyard */
+.pass{width:min(100%,430px);padding-top:74px;background:radial-gradient(circle at calc(50% - 26px) 34px,transparent 9px,var(--paper) 9.6px) 0 0/50% 100% no-repeat,radial-gradient(circle at 26px 34px,transparent 9px,var(--paper) 9.6px) 100% 0/50% 100% no-repeat}
 /* arrival */
 .lime{background:var(--lime);padding:clamp(24px,3vw,46px);width:min(100%,520px)}
 .lime h2{font-size:clamp(42px,5.4vw,84px)}
@@ -108,6 +110,7 @@ footer :focus-visible{outline-color:var(--lime);box-shadow:none}
 .track a[aria-current]{background:var(--paper);color:var(--ink)}
 .track a:focus-visible{outline-color:var(--lime);outline-offset:-3px}
 
+@media(min-width:861px) and (max-width:1240px){.track{gap:14px;padding-inline:16px}.track nav{grid-template-columns:1fr}.track nav>span{display:none}.track a{padding-inline:5px}}
 @media(max-width:860px){
  section{align-items:flex-end;min-height:0;padding-top:62vh;padding-bottom:6vh}
  section.r{justify-content:flex-start}

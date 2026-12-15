@@ -2,9 +2,9 @@
 /* stop: x on the belt, camera offset, look offset, side of the screen the box sits on (1 = right) */
 const S=[[0,[-1.6,2.1,7.6],[0,.1,0],1]];
 for(let i=0;i<7;i++)S.push([22+i*9,[i%2?3:-3,3+(i%3)*.5,11.5],[0,1.5,0],-1]);
-S.push([100,[-7,4.4,19.5],[1,3.7,-4],1],[124,[4,3.6,14],[0,2.6,-3],-1],[146,[-2,3.4,10.5],[0,.8,-1],1],[170,[-10,3.1,2.6],[4,.9,-.6],-1],[192,[1,2.6,10.5],[0,1.4,-2],1],[222,[-7,4.6,25],[0,4.2,-9],-1],[222,[-2.6,4.6,6.2],[0,.4,0],1],[222,[2.6,3.4,10.5],[0,1.5,-2],-1]);
+S.push([100,[-7,4.4,19.5],[1,3.7,-4],1],[124,[4,3.6,14],[0,2.6,-3],-1],[146,[-2,3.4,10.5],[0,.8,-1],1],[170,[-10,3.1,2.6],[4,.9,-.6],-1],[192,[1,2.6,10.5],[0,1.4,-2],1],[218,[5,3.8,19],[0,4,-6],-1],[250,[-4,4.6,25],[0,4.2,-9],1],[250,[2.6,4.6,6.2],[0,.4,0],-1],[250,[-2.6,3.4,10.5],[0,1.5,-2],1]);
 
-const MZ={0:1.3,13:1.45}; /* phones step back a little here */
+const MZ={0:1.3,13:1.15,14:1.45}; /* phones step back a little here */
 function build(){
 const T=THREE,cv=$('#world');
 const R=new T.WebGLRenderer({canvas:cv,antialias:true,powerPreference:'high-performance'});
@@ -35,10 +35,10 @@ let seed=7;const rnd=()=>(seed=seed*16807%2147483647)/2147483647;
 const D=new T.Object3D(),inst=(g,c,n,f)=>{const m=new T.InstancedMesh(g,mat(c),n);m.castShadow=m.receiveShadow=true;m.frustumCulled=false;for(let i=0;i<n;i++){D.position.set(0,0,0);D.rotation.set(0,0,0);D.scale.set(1,1,1);f(D,i);D.updateMatrix();m.setMatrixAt(i,D.matrix)}return m};
 const zones=[],zone=x=>{const g=new T.Group();g.position.x=x;sc.add(g);zones.push(g);return g};
 
-const floor=new T.Mesh(new T.PlaneGeometry(420,200).rotateX(-PI/2),mat(K.floor));floor.receiveShadow=true;floor.position.x=110;sc.add(floor);
+const floor=new T.Mesh(new T.PlaneGeometry(420,200).rotateX(-PI/2),mat(K.floor));floor.receiveShadow=true;floor.position.x=125;sc.add(floor);
 
 /* ---- belt ---- */
-const X0=-26,X1=225.5,L=X1-X0,BY=.95;
+const X0=-26,X1=253.5,L=X1-X0,BY=.95;
 for(const z of[-1.12,1.12])box(sc,L,.26,.12,K.mid,(X0+X1)/2,BY-.2,z);
 sc.add(inst(new T.CylinderGeometry(.13,.13,2.12,10).rotateX(PI/2),K.grey,Math.floor(L/.5),(d,i)=>d.position.set(X0+.25+i*.5,BY-.12,0)));
 sc.add(inst(new T.BoxGeometry(.14,BY-.2,.14),K.dark,Math.floor(L/4)*2,(d,i)=>d.position.set(X0+1+(i>>1)*4,(BY-.2)/2,i%2?1.12:-1.12)));
@@ -63,7 +63,8 @@ const stk=[[.28,1.4,.1],[.82,1.34,-.2],[.55,.93,.14],[1,.86,-.1],[.22,.62,-.22],
 const stamp=(t,bg,fg,x,w,y,r,z)=>{const f=face(body,tex(1024,220,(c,q,h)=>{c.fillStyle=bg;c.fillRect(0,0,q,h);c.fillStyle=fg;c.font=F(104);c.textAlign='center';c.textBaseline='middle';c.fillText(t,q/2,h/2+6,q-60)}),w,w*.215,0,y,DD/2+z);f.rotation.z=r;stk.push({g:f,x,s:0,k:1})};
 stamp('RETURN TO SENDER',INK,PAP,77.5,1.75,.6,.13,.034);
 stamp('FRAGILE',PAP,INK,124,.95,1.5,-.07,.04);
-stamp('DELIVERED',LIM,INK,221,1.5,1.06,-.1,.046);
+stamp('LUX 07.2026',PAP,INK,218,.8,.17,-.05,.04);
+stamp('DELIVERED',LIM,INK,249,1.5,1.06,-.1,.046);
 /* what is inside */
 const ballG=r=>{const g=new T.Group(),b=new T.Mesh(geo('ball'+r,()=>new T.IcosahedronGeometry(r,3)),mat(K.white));b.castShadow=true;g.add(b);const ico=new T.IcosahedronGeometry(r,0).getAttribute('position'),seen={};
  for(let i=0;i<ico.count;i++){const v=new T.Vector3().fromBufferAttribute(ico,i),k=v.toArray().map(n=>Math.round(n*100)).join();if(seen[k])continue;seen[k]=1;const d=new T.Mesh(geo('pent'+r,()=>new T.CircleGeometry(r*.34,5)),mat(K.ink));d.position.copy(v).multiplyScalar(.985);d.lookAt(v.clone().multiplyScalar(3));g.add(d)}return g};
@@ -143,8 +144,30 @@ for(let l=0;l<4;l++){const y=.4+l*1.6;box(cz,15,.12,1.5,K.white,0,y,-4.1);for(le
 const ld=add(new T.Group(),cz,-5,0,-2.6);ld.rotation.x=-.13;for(const x of[-.5,.5])box(ld,.12,5.8,.14,K.white,x,0,0);for(let i=0;i<9;i++)box(ld,1,.08,.12,K.grey,0,.5+i*.6,0);
 box(cz,1.4,.1,1.4,K.dark,6,0,2.8);for(let i=0;i<3;i++)cyl(cz,.3,.3,.75,i%2?K.ink:K.white,5.7+(i%2)*.65,.1,2.5+i*.32,16)}
 
+/* ---- European Parliament, Luxembourg: glass front with coloured panes. The mop follows the scroll ---- */
+const ez=zone(218),mop=new T.Group(),trail=new T.Group();
+{const pane=[K.glass,0x7fa5c4,0x3f6388,0x9dbccf],tint=[0xb8472f,0xd98032,0xe3b93a,0x5f8f4e,0x2f5f9c];
+const block=(x,z,w,h,dp)=>{const g=add(new T.Group(),ez,x,0,z);box(g,w,h,dp,K.white);const nx=Math.round(w/1.25),ny=Math.round(h/1.5),cw=(w-.3)/nx,ch=(h-.5)/ny,f=dp/2+.04,N=nx*ny;
+ const m=inst(geo('pn',()=>new T.BoxGeometry(1,1,.08)),0xffffff,N,(d,i)=>{d.position.set(-w/2+.15+cw*(i%nx+.5),.25+ch*(Math.floor(i/nx)+.5),f);d.scale.set(cw-.12,ch-.2,1)});
+ for(let i=0;i<N;i++)m.setColorAt(i,new T.Color(rnd()<.24?tint[Math.floor(rnd()*5)]:pane[Math.floor(rnd()*4)]));g.add(m);box(g,w+.5,.3,dp+.5,K.grey,0,h,0);return g};
+block(-12,-17,9,9,7);const main=block(1.5,-15,17,13.5,8);block(14,-19,9,18,7);
+/* entrance */
+box(main,6,3.3,.5,K.navy,-1,0,4.2);for(let i=0;i<4;i++)box(main,1.2,2.7,.1,K.glass,-3.1+i*1.4,.1,4.48,0);box(main,7.4,.28,2.6,K.white,-1,3.3,5.2);for(const x of[-4.3,2.3])box(main,.14,3.3,.14,K.ink,x,0,6.3,0);
+/* forecourt and the wiped strip */
+strip(ez,32,8.6,0xddd2bf,0,-6.2,.02);const p=[];for(let x=-16;x<=16;x+=2)p.push(x,.03,-10.5,x,.03,-1.9);for(let z=-10.5;z<-1.8;z+=2.15)p.push(-16,.03,z,16,.03,z);seg(ez,p).material=new T.LineBasicMaterial({color:K.grey});
+add(trail,ez,-9,.035,-3.6);const tr=strip(trail,12.2,1.5,K.white,6.1,0,0);tr.receiveShadow=false;
+add(mop,ez,-9,.1,-3.6);box(mop,1.1,.16,.5,K.white,0,0,0);cyl(mop,.045,.045,3.6,K.ink,0,.15,0,8);cyl(mop,.07,.07,.5,K.white,0,3.4,0,8);
+/* cleaning trolley */
+const c=add(new T.Group(),ez,-4.6,0,-4.6);c.rotation.y=.2;box(c,2.4,.14,1.2,K.grey,0,.35,0);for(const x of[-1,1])for(const z of[-.45,.45]){cyl(c,.15,.15,.3,K.ink,x,0,z,10)}
+cyl(c,.5,.4,.8,K.white,-.6,.5,0,20);cyl(c,.4,.4,.03,K.glass,-.6,1.27,0,20);box(c,.9,1.5,1,K.dark,.65,.5,0);box(c,1,.1,1.1,K.ink,.65,2,0);for(let i=0;i<3;i++){cyl(c,.11,.13,.42,i==1?K.ink:K.white,.35+i*.3,2.1,0,10);cyl(c,.04,.06,.14,K.grey,.35+i*.3,2.52,0,8)}
+/* wet floor sign, in the two languages that matter that day */
+const w=add(new T.Group(),ez,2.1,0,-5.2);w.rotation.y=.15;for(const s of[1,-1]){const q=add(new T.Group(),w,0,1.55,0);q.rotation.x=-s*.24;box(q,1,1.6,.05,K.white,0,-1.6,0);if(s>0)face(q,tex(300,480,c=>{c.fillStyle=PAP;c.fillRect(0,0,300,480);c.fillStyle=INK;c.beginPath();c.moveTo(150,40);c.lineTo(262,232);c.lineTo(38,232);c.closePath();c.fill();c.fillStyle=PAP;c.fillRect(140,104,20,72);c.fillRect(140,190,20,20);c.fillStyle=INK;c.textAlign='center';c.font=F(52);c.fillText('WET',150,310);c.fillText('FLOOR',150,366);c.font=F(34,600);c.fillText('sol mouillé',150,430,270)}),.96,1.54,0,-.8,.032)}
+/* flag */
+const st=tex(540,360,c=>{c.fillStyle='#1f3f94';c.fillRect(0,0,540,360);c.fillStyle='#f2c81e';for(let i=0;i<12;i++){const a=i*PI/6,x=270+120*Math.sin(a),y=180-120*Math.cos(a);c.beginPath();for(let k=0;k<10;k++){const r=k%2?7.6:20,b=k*PI/5;c.lineTo(x+r*Math.sin(b),y-r*Math.cos(b))}c.closePath();c.fill()}});
+for(const x of[-10.4,-7.4]){cyl(ez,.07,.1,10.5,K.white,x,0,-8.4,10);const f=face(ez,st,2.7,1.8,x+1.42,9.4,-8.4);f.material.side=2;f.castShadow=true}}
+
 /* ---- i2L, drawn from the photo ---- */
-const iz=zone(222);
+const iz=zone(250);
 {const b=add(new T.Group(),iz,2,0,-14),BW=40,BH=11.4,z=4.02;
 box(b,BW,BH,8,K.white);box(b,9,2.3,4,K.white,-1,BH,-1);for(let i=0;i<9;i++)box(b,9.06,.06,4.06,K.grey,-1,BH+.15+i*.24,-1,0);
 const p=[];for(const y of[3.7,7.4])p.push(-BW/2,y,z+.01,BW/2,y,z+.01);for(let x=-19;x<20;x+=2)p.push(x,0,z+.01,x,BH,z+.01);seg(b,p).material=new T.LineBasicMaterial({color:K.grey});
@@ -171,14 +194,14 @@ function frame(now){
  const dt=Math.min(.05,Math.max(.001,(now-last)/1000));last=now;let busy=false;
  const tg=target();if(calm)pos=Math.round(tg);else{const d=tg-pos;pos+=d*(1-Math.exp(-dt*(Math.abs(d)>3?9:6)));if(Math.abs(d)>.0005)busy=true;else pos=tg}
  showAt(pos);
- const i=Math.min(14,Math.floor(pos)),t=ease(pos-i),a=S[i],b=S[i+1],px=mix(a[0],b[0],t),far=w<h?1+(1-w/h)*.42:1;
+ const i=Math.min(15,Math.floor(pos)),t=ease(pos-i),a=S[i],b=S[i+1],px=mix(a[0],b[0],t),far=w<h?1+(1-w/h)*.42:1;
  hopT=Math.min(1,hopT+dt*2.1);if(hopT<1)busy=true;
  P.position.set(px,BY+.01+(calm?0:Math.sin(hopT*PI)*.6),0);
  /* drag it, let go, it settles back facing you */
  if(!drag){vy*=Math.exp(-dt*3);ry+=vy*dt;ry=mix(ry,Math.round(ry/(2*PI))*2*PI,1-Math.exp(-dt*1.6));rx=mix(rx,0,1-Math.exp(-dt*4));if(Math.abs(Math.sin(ry/2))>.002||Math.abs(rx)>.002)busy=true}else busy=true;
  P.rotation.set(rx,ry+(pos<1?-.32*(1-ease(pos)):0)+(hopT<1&&!calm?Math.sin(hopT*2*PI)*.12:0),0);
  for(const s of stk){const on=px>=s.x-.05?1:0;s.s=calm?on:mix(s.s,on,1-Math.exp(-dt*13));if(Math.abs(s.s-on)>.004)busy=true;s.g.visible=s.s>.02;s.g.scale.setScalar(Math.max(.001,s.k*(s.s+(on?(1-s.s)*s.s*2.4:0))))}
- const ot=opened&&pos>13.5?1:0;op=calm?ot:mix(op,ot,1-Math.exp(-dt*2.6));if(Math.abs(op-ot)>.003)busy=true;
+ const ot=opened&&pos>14.5?1:0;op=calm?ot:mix(op,ot,1-Math.exp(-dt*2.6));if(Math.abs(op-ot)>.003)busy=true;
  for(const[g,s]of flaps)g.rotation.x=s*Math.min(1,op*1.5)*2.25;
  items.forEach(([g,,,y],k)=>{const e=ease(Math.min(1,Math.max(0,op*1.6-.45-k*.05)));g.visible=op>.1;g.position.y=mix(.4,H+y-.9,e);g.rotation.y=e*(1.5+k)});
  v.set(mix(a[1][0],b[1][0],t),mix(a[1][1],b[1][1],t),mix(a[1][2],b[1][2],t)).multiplyScalar(far*(mob?mix(MZ[i]||1,MZ[i+1]||1,t):1));
@@ -187,7 +210,7 @@ function frame(now){
  if(mob)cam.setViewOffset(w,h,0,h*(pos<1?mix(.06,.19,t):.19),w,h);else cam.setViewOffset(w,h,-mix(a[3],b[3],t)*w*.19,0,w,h);
  sc.fog.near=mob?48:30;sc.fog.far=mob?112:82;
  for(const g of zones)g.visible=Math.abs(g.position.x-px)<(g==ft?78:56);
- jib.rotation.y=-.5+(px-100)*.035;load.position.x=8.5+Math.sin((px-100)*.12)*3;beam.rotation.y=(px-124)*.13+.5;
+ const wipe=Math.min(1,Math.max(0,(px-204)/14));mop.position.x=-9+wipe*12.2;mop.rotation.z=calm?.25:.25+Math.sin(px*2.2)*.16;trail.scale.x=Math.max(.001,wipe);jib.rotation.y=-.5+(px-100)*.035;load.position.x=8.5+Math.sin((px-100)*.12)*3;beam.rotation.y=(px-124)*.13+.5;
  sun.position.set(px-13,24,17);sun.target.position.set(px,0,-2);
  R.render(sc,cam);
  if(busy)requestAnimationFrame(frame);else run=false}
